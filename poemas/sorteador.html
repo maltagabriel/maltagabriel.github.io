@@ -19,21 +19,6 @@ title: Sorteador de Poemas
         overflow-x: hidden;
     }
 
-    /* Efeito de grid animado no background */
-    .bg-grid {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: 
-            linear-gradient(0deg, transparent 24%, rgba(217, 70, 239, 0.03) 25%, rgba(217, 70, 239, 0.03) 26%, transparent 27%, transparent 74%, rgba(217, 70, 239, 0.03) 75%, rgba(217, 70, 239, 0.03) 76%, transparent 77%, transparent),
-            linear-gradient(90deg, transparent 24%, rgba(217, 70, 239, 0.03) 25%, rgba(217, 70, 239, 0.03) 26%, transparent 27%, transparent 74%, rgba(217, 70, 239, 0.03) 75%, rgba(217, 70, 239, 0.03) 76%, transparent 77%, transparent);
-        background-size: 50px 50px;
-        z-index: 1;
-        pointer-events: none;
-    }
-
     .container {
         position: relative;
         z-index: 2;
@@ -393,10 +378,10 @@ title: Sorteador de Poemas
 
     <div class="info-box">
         <p>
-            ▸ <em>Poemas gerados sob demanda por algoritmo parametrizável</em> ◂<br>
+            ▸ <em>Poemas gerados aleatoriamente preservando a estrutura de rimas ABBA BAAB CDC DCD</em> ◂<br>
             <br>
-            Este projeto homenageia a obra "Cent mille milliards de poèmes" (1961) de Raymond Queneau.<br>
-            <em>Banco de dados: 10.000 combinações líricas disponíveis</em>
+            Este projeto se inspirou na obra "Cent mille milliards de poèmes" (1961) de Raymond Queneau.<br>
+            <em>10.000 combinações líricas disponíveis no repositório. Conheça mais: <a href="https://github.com/maltagabriel/gerador-de-soneto" target="_blank" rel="noopener noreferrer">GitHub</a></em>
         </p>
     </div>
 </div>
@@ -405,7 +390,7 @@ title: Sorteador de Poemas
     // ========== CONFIGURAÇÕES ==========
     const CONFIG = {
         titulo: "DEZ MIL SONETOS ARTIFICIAIS",
-        subtitulo: "GERADOR LÍRICO PARAMETRIZÁVEL",
+        subtitulo: "GERADOR DE SONETOS",
         totalPoemas: 10000,
         repositorioUrl: "https://raw.githubusercontent.com/maltagabriel/gerador-de-soneto/main/Sonetos"
     };
