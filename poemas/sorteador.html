@@ -1,0 +1,468 @@
+---
+layout: default
+title: Sorteador de Poemas
+---
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1629 100%);
+        color: #00ff88;
+        font-family: 'Courier New', monospace;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    /* Efeito de grid animado no background */
+    .bg-grid {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: 
+            linear-gradient(0deg, transparent 24%, rgba(0, 255, 136, 0.05) 25%, rgba(0, 255, 136, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 136, 0.05) 75%, rgba(0, 255, 136, 0.05) 76%, transparent 77%, transparent),
+            linear-gradient(90deg, transparent 24%, rgba(0, 255, 136, 0.05) 25%, rgba(0, 255, 136, 0.05) 26%, transparent 27%, transparent 74%, rgba(0, 255, 136, 0.05) 75%, rgba(0, 255, 136, 0.05) 76%, transparent 77%, transparent);
+        background-size: 50px 50px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 60px;
+        animation: fadeInDown 1s ease;
+    }
+
+    .header h1 {
+        font-size: 3.5em;
+        color: #00ff88;
+        text-shadow: 0 0 20px rgba(0, 255, 136, 0.5), 0 0 40px rgba(0, 255, 136, 0.3);
+        letter-spacing: 3px;
+        margin-bottom: 10px;
+        font-weight: bold;
+    }
+
+    .header .subtitle {
+        color: #00ccff;
+        font-size: 1.1em;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(0, 204, 255, 0.4);
+        animation: pulse 2s infinite;
+    }
+
+    .status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 15px 20px;
+        background: rgba(0, 255, 136, 0.05);
+        border: 1px solid rgba(0, 255, 136, 0.3);
+        border-radius: 5px;
+        font-size: 0.9em;
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #00ff88;
+        box-shadow: 0 0 10px #00ff88;
+        animation: blink 1s infinite;
+    }
+
+    .poem-card {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 204, 255, 0.05) 100%);
+        border: 2px solid rgba(0, 255, 136, 0.3);
+        border-radius: 10px;
+        padding: 40px;
+        margin-bottom: 30px;
+        box-shadow: 0 0 30px rgba(0, 255, 136, 0.2), inset 0 0 30px rgba(0, 255, 136, 0.05);
+        position: relative;
+        overflow: hidden;
+        min-height: 400px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        animation: fadeIn 0.8s ease;
+    }
+
+    .poem-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00ff88, #00ccff, transparent);
+        animation: slide 3s infinite;
+    }
+
+    .poem-card::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00ccff, #00ff88, transparent);
+        animation: slide-reverse 3s infinite;
+    }
+
+    .poem-header {
+        color: #00ccff;
+        font-size: 0.9em;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        text-shadow: 0 0 10px rgba(0, 204, 255, 0.5);
+    }
+
+    .poem-text {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: 'Courier New', monospace;
+        font-size: 1.1em;
+        line-height: 1.8;
+        color: #00ff88;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+        margin: 20px 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .poem-footer {
+        color: #666;
+        font-size: 0.8em;
+        margin-top: 30px;
+        text-align: right;
+    }
+
+    .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        padding: 40px;
+    }
+
+    .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(0, 255, 136, 0.3);
+        border-top: 3px solid #00ff88;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+        color: #00ccff;
+        letter-spacing: 2px;
+    }
+
+    .controls {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 15px 40px;
+        font-size: 1em;
+        font-family: 'Courier New', monospace;
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.2) 0%, rgba(0, 204, 255, 0.1) 100%);
+        color: #00ff88;
+        border: 2px solid #00ff88;
+        border-radius: 5px;
+        cursor: pointer;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn:hover {
+        background: linear-gradient(135deg, rgba(0, 255, 136, 0.4) 0%, rgba(0, 204, 255, 0.2) 100%);
+        box-shadow: 0 0 20px rgba(0, 255, 136, 0.6), inset 0 0 20px rgba(0, 255, 136, 0.1);
+        transform: scale(1.05);
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn.secondary {
+        color: #00ccff;
+        border-color: #00ccff;
+        box-shadow: 0 0 10px rgba(0, 204, 255, 0.3);
+    }
+
+    .btn.secondary:hover {
+        box-shadow: 0 0 20px rgba(0, 204, 255, 0.6), inset 0 0 20px rgba(0, 204, 255, 0.1);
+    }
+
+    .info-box {
+        background: rgba(0, 204, 255, 0.05);
+        border: 1px solid rgba(0, 204, 255, 0.3);
+        padding: 20px;
+        border-radius: 5px;
+        color: #00ccff;
+        font-size: 0.9em;
+        text-align: center;
+        line-height: 1.6;
+        letter-spacing: 1px;
+    }
+
+    .info-box em {
+        color: #00ff88;
+        text-shadow: 0 0 5px rgba(0, 255, 136, 0.4);
+    }
+
+    /* Animações */
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    @keyframes blink {
+        0%, 49%, 100% {
+            opacity: 1;
+        }
+        50%, 99% {
+            opacity: 0.3;
+        }
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes slide {
+        0% {
+            transform: translateX(-100%);
+        }
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    @keyframes slide-reverse {
+        0% {
+            transform: translateX(100%);
+        }
+        100% {
+            transform: translateX(-100%);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2.5em;
+        }
+
+        .poem-card {
+            padding: 25px;
+            min-height: auto;
+        }
+
+        .status-bar {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .controls {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+
+    .error-message {
+        color: #ff4444;
+        text-shadow: 0 0 10px rgba(255, 68, 68, 0.5);
+        text-align: center;
+        font-size: 1.1em;
+    }
+</style>
+
+<div class="bg-grid"></div>
+
+<div class="container">
+    <div class="header">
+        <h1>◆ SONETO.AI ◆</h1>
+        <p class="subtitle">▸ GERADOR LÍRICO PARAMETRIZÁVEL ◂</p>
+    </div>
+
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="status-indicator"></div>
+            <span>SISTEMA ONLINE</span>
+        </div>
+        <div class="status-item">
+            <span id="poem-counter">POEMA #0</span>
+        </div>
+        <div class="status-item">
+            <span id="status-text">AGUARDANDO COMANDO</span>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="draw-button" onclick="gerarPoema()">⚡ GERAR POEMA</button>
+        <button class="btn secondary" id="new-button" onclick="gerarPoema()" style="display: none;">↻ PRÓXIMO POEMA</button>
+    </div>
+
+    <div id="poem-container" class="poem-card">
+        <div class="loading-container">
+            <div style="font-size: 3em; text-align: center; color: #00ff88;">◇</div>
+            <p style="color: #00ccff; letter-spacing: 2px;">INICIALIZANDO GERADOR LÍRICO...</p>
+            <p style="color: #666; font-size: 0.9em; margin-top: 10px;">Clique em [⚡ GERAR POEMA] para iniciar</p>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <p>
+            ▸ <em>Poemas gerados sob demanda por algoritmo parametrizável</em> ◂<br>
+            <br>
+            Este projeto homenageia a obra "Cent mille milliards de poèmes" (1961) de Raymond Queneau.<br>
+            <em>Banco de dados: 10.000 combinações líricas disponíveis</em>
+        </p>
+    </div>
+</div>
+
+<script>
+    const totalPoemas = 10000;
+    let ultimoIndice = -1;
+    let poemasCarregados = 0;
+
+    async function gerarPoema() {
+        const container = document.getElementById('poem-container');
+        const statusText = document.getElementById('status-text');
+        const poemCounter = document.getElementById('poem-counter');
+
+        // Mostrar estado de carregamento
+        container.innerHTML = `
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <p class="loading-text">ACESSANDO BANCO DE DADOS...</p>
+            </div>
+        `;
+        statusText.textContent = 'BUSCANDO POEMA';
+
+        // Sortear um índice diferente do anterior
+        let novoIndice;
+        do {
+            novoIndice = Math.floor(Math.random() * totalPoemas) + 1;
+        } while (novoIndice === ultimoIndice && totalPoemas > 1);
+        
+        ultimoIndice = novoIndice;
+        poemasCarregados++;
+        poemCounter.textContent = `POEMA #${novoIndice}`;
+
+        try {
+            const response = await fetch(`/poemas/soneto_${novoIndice}.txt`);
+            if (!response.ok) {
+                throw new Error('Erro ao carregar o poema');
+            }
+            const texto = await response.text();
+            exibirPoema(texto, novoIndice);
+            statusText.textContent = 'POEMA CARREGADO';
+        } catch (error) {
+            container.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <p style="color: #ff4444; font-size: 1.2em; margin-bottom: 10px;">⚠ ERRO NA TRANSMISSÃO</p>
+                    <p class="error-message">Falha ao carregar poema #${novoIndice}</p>
+                    <p style="color: #666; font-size: 0.9em; margin-top: 15px;">Verifique a conexão e tente novamente</p>
+                </div>
+            `;
+            statusText.textContent = 'ERRO NO SISTEMA';
+        }
+    }
+
+    function exibirPoema(texto, numero) {
+        document.getElementById('poem-container').innerHTML = `
+            <div>
+                <div class="poem-header">
+                    ▸ TRANSMISSÃO #${numero} | GERADOR DE SONETOS ◂
+                </div>
+                <div class="poem-text">${texto}</div>
+                <div class="poem-footer">
+                    ▸ Poemas processados nesta sessão: ${poemasCarregados} ◂
+                </div>
+            </div>
+        `;
+
+        // Mostrar botão de novo poema
+        document.getElementById('draw-button').style.display = 'none';
+        document.getElementById('new-button').style.display = 'inline-block';
+    }
+
+    // Auto-focus no primeiro carregamento
+    window.addEventListener('load', () => {
+        document.getElementById('status-text').textContent = 'PRONTO PARA INICIAR';
+    });
+</script>
