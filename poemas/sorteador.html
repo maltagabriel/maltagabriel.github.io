@@ -56,6 +56,7 @@ title: Sorteador de Poemas
         margin-bottom: 10px;
         font-weight: bold;
         white-space: nowrap;
+        text-align: center;
     }
 
     .header .subtitle {
@@ -396,7 +397,16 @@ title: Sorteador de Poemas
 </div>
 
 <script>
-    const totalPoemas = 10000;
+    // ========== CONFIGURAÇÕES ==========
+    const CONFIG = {
+        titulo: "DEZ MIL SONETOS ARTIFICIAIS",
+        subtitulo: "GERADOR LÍRICO PARAMETRIZÁVEL",
+        totalPoemas: 10000,
+        repositorioUrl: "https://raw.githubusercontent.com/maltagabriel/gerador-de-soneto/main/Sonetos"
+    };
+    // ===================================
+
+    const totalPoemas = CONFIG.totalPoemas;
     let ultimoIndice = -1;
     let poemasCarregados = 0;
 
@@ -425,7 +435,7 @@ title: Sorteador de Poemas
         poemCounter.textContent = `POEMA #${novoIndice}`;
 
         try {
-            const response = await fetch(`https://raw.githubusercontent.com/maltagabriel/gerador-de-soneto/main/Sonetos/soneto_${novoIndice}.txt`);
+            const response = await fetch(`${CONFIG.repositorioUrl}/soneto_${novoIndice}.txt`);
             if (!response.ok) {
                 throw new Error('Erro ao carregar o poema');
             }
@@ -462,8 +472,10 @@ title: Sorteador de Poemas
         document.getElementById('new-button').style.display = 'inline-block';
     }
 
-    // Auto-focus no primeiro carregamento
+    // Inicializar títulos a partir da configuração
     window.addEventListener('load', () => {
+        document.querySelector('.header h1').textContent = `◆ ${CONFIG.titulo} ◆`;
+        document.querySelector('.header .subtitle').textContent = `▸ ${CONFIG.subtitulo} ◂`;
         document.getElementById('status-text').textContent = 'PRONTO PARA INICIAR';
     });
 </script>
