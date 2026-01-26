@@ -424,7 +424,7 @@ title: Sorteador de Poemas
         poemCounter.textContent = `POEMA #${novoIndice}`;
 
         try {
-            const response = await fetch(`/poemas/soneto_${novoIndice}.txt`);
+            const response = await fetch(`https://raw.githubusercontent.com/maltagabriel/gerador-de-soneto/main/Sonetos/soneto_${novoIndice}.txt`);
             if (!response.ok) {
                 throw new Error('Erro ao carregar o poema');
             }
